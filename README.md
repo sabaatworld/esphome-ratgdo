@@ -76,3 +76,32 @@ Each device exposes a **Log level** diagnostic selector in the Web UI and Home A
 These levels apply to the default `DEBUG` logger level. A build with the logger set to `VERBOSE` or above logs all of these lines whatever the selection.
 
 The selected log level is not saved to flash and resets to `Normal` on reboot.
+
+## Fork Maintenance (Syncing with Upstream)
+
+This fork (`sabaatworld/esphome-ratgdo`) is pinned by commit SHA in ESPHome so upstream commits are never pulled unreviewed. The only fork-specific code change is pointing `components/ratgdo/__init__.py` at `sabaatworld/secplus` instead of `ratgdo/secplus`.
+
+To pull in upstream updates safely:
+
+```bash
+# 1. Clone (or enter your existing clone) and ensure the upstream remote exists
+git clone git@github.com:sabaatworld/esphome-ratgdo.git
+cd esphome-ratgdo
+git remote add upstream https://github.com/ratgdo/esphome-ratgdo.git 2>/dev/null || true
+
+# 2. Fetch and inspect incoming changes BEFORE merging
+git fetch upstream
+git log --oneline main..upstream/main
+git diff main..upstream/main -- components/ratgdo/
+
+# 3. Merge upstream into main (preserve the sabaatworld/secplus URL in components/ratgdo/__init__.py)
+git checkout main
+git merge upstream/main
+# If upstream bumped the secplus commit SHA, sync sabaatworld/secplus first and verify the new SHA.
+
+# 4. Push and record the new commit SHA
+git push origin main
+git rev-parse HEAD
+```
+
+Then update `ref:` under `external_components` in your ESPHome device YAML (`garage-door.yaml`) to the new commit SHA, validate, compile, and OTA-install.

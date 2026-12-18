@@ -468,13 +468,13 @@ async def to_code(config):
         esp32.include_builtin_idf_component("esp_driver_rmt")
         esp32.add_idf_component(
             name="secplus",
-            repo="https://github.com/ratgdo/secplus.git",
+            repo="https://github.com/sabaatworld/secplus.git",
             ref="a4036e02b5d4c834961eced034773088074efb00",  # add-esp-idf-support
         )
     else:
         cg.add_library(
             name="secplus",
-            repository="https://github.com/ratgdo/secplus#f98c3220356c27717a25102c0b35815ebbd26ccc",
+            repository="https://github.com/sabaatworld/secplus#f98c3220356c27717a25102c0b35815ebbd26ccc",
             version=None,
         )
     if (uart_id := config.get(CONF_UART_ID)) is not None:
